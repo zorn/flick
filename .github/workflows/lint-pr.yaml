@@ -1,7 +1,13 @@
 name: "Lint PR"
 
+# `pull_request`, as the action's README recommends. Since 2026-12-02, GitHub
+# blocks `pull_request_target` on public repositories unless an Actions policy
+# allows it. The only API call here is `pulls.get`, which the
+# `pull-requests: read` below covers, and a PR from a fork gets that much
+# under `pull_request` too. Only the action's write features, such as the
+# `wip` status or commenting the error, would need `pull_request_target`.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
