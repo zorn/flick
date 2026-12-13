@@ -1,7 +1,15 @@
 name: "Lint PR"
 
+# `pull_request`, deliberately, where the action's own README suggests
+# `pull_request_target`. That suggestion exists so forks get a usable token,
+# but the only API call here is `pulls.get` (the action re-fetches the title,
+# since the event payload goes stale on a re-run), which needs no more than
+# the `pull-requests: read` below — and a fork opening a PR against a public
+# repo already gets that much. `pull_request_target` would buy nothing and
+# would hand a write-capable token to a workflow one careless checkout step
+# away from running fork code with it.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
