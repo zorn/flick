@@ -25,7 +25,9 @@ defmodule Flick.RankedVoting.PossibleAnswer do
     # Ecto casts a cleared value to nil, which is a change for a saved answer.
     |> update_change(:value, &(&1 && String.trim(&1)))
     |> validate_required([:value])
-    |> validate_length(:value, max: @max_length)
+    # A UX limit on a jsonb field, so count what the person sees. Ecto 3.15
+    # changed the default to code points.
+    |> validate_length(:value, max: @max_length, count: :graphemes)
     |> validate_format(:value, ~r/\A[^\r\n]*\z/, message: "can't contain line breaks")
   end
 end
