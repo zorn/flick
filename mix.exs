@@ -120,7 +120,7 @@ defmodule Flick.MixProject do
       {:excellent_migrations, "~> 0.1", only: [:dev, :test], runtime: false},
 
       # To Render Markdown.
-      {:mdex, "~> 0.14.0"},
+      {:mdex, "~> 0.15.0"},
 
       # To santitize the HTML we expect to see in Markdown content.
       {:html_sanitize_ex, "~> 1.4"},
