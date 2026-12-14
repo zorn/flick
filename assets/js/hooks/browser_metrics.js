@@ -3,7 +3,8 @@
 // painted, and how long each page takes to load. The server turns these into
 // Prometheus histograms.
 
-// The hook pushes samples under this event name. It must not time itself.
+// The hook pushes samples under this event name. The phx:push listener skips
+// it, so a report never times itself.
 const REPORT_EVENT = "browser-metrics:report"
 // An event that never finishes, such as one whose LiveView crashed, counts as
 // a wait this long, so the slowest waits still show in the charts.
@@ -11,10 +12,11 @@ const MAX_EVENT_MS = 10_000
 const FLUSH_EVERY_MS = 5_000
 // If no hook flushes, as on a page without the app layout, stop queueing.
 const MAX_QUEUE = 100
-// Where an event's start time waits in case the event loads a new page.
+// The sessionStorage key that holds an event's start time, in case the event
+// loads a new page.
 const PENDING_KEY = "browser-metrics:pending-event"
 
-// Tailwind's default breakpoints, widest first. They are in rem, and follow
+// Tailwind's default breakpoints, widest first. They are in rem and follow
 // the user's font size, so ask the browser which one applies.
 const BREAKPOINTS = [["2xl", 96], ["xl", 80], ["lg", 64], ["md", 48], ["sm", 40]]
 
@@ -76,13 +78,13 @@ const storage = {
   },
 }
 
-// LiveView dispatches phx:push for each element of an event it sends. The
-// event is undocumented, so a missing field skips the sample instead of
-// throwing. A change event fires once for the input and once for its form,
-// with the same ref, so time each ref once.
+// LiveView dispatches phx:push on each element that sends an event. The event
+// is undocumented, so a missing field skips the sample instead of throwing.
 window.addEventListener("phx:push", (e) => {
   const { event, eventType, ref, loadingComplete } = e.detail ?? {}
   if (!event || event === REPORT_EVENT || !loadingComplete) return
+  // A change event fires on the input and on its form with the same ref, so
+  // time each ref once.
   if (inFlight.has(ref) || document.visibilityState !== "visible") return
 
   // A click or submit may leave the page. Send what's queued first, while
@@ -107,8 +109,8 @@ window.addEventListener("phx:push", (e) => {
 })
 
 // When the user switches away or closes the tab, send what's queued while the
-// socket is still open. An event still waiting is recorded with how long the
-// user had waited so far, so a user who gave up still counts.
+// socket is still open. Record each event still waiting at the time waited so
+// far, so a user who gave up still counts.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "hidden") return
   const now = performance.now()
@@ -121,8 +123,8 @@ document.addEventListener("visibilitychange", () => {
 })
 
 // A live navigation swaps the LiveView without loading a new document.
-// LiveView starts one while it handles the reply of the event that caused it,
-// so an event still in flight is that cause.
+// LiveView starts a live navigation while it handles the reply to the event
+// that caused it, so an event still in flight is that cause.
 window.addEventListener("phx:page-loading-start", (e) => {
   if (e.detail?.kind !== "redirect") return
   flush()
@@ -132,9 +134,8 @@ window.addEventListener("phx:page-loading-start", (e) => {
     : { start: performance.now(), trigger: "navigate" }
 })
 
-// How long the page the hook just mounted on took to load, and what started
-// the clock. Returns null when there is nothing to measure, as after a
-// reconnect.
+// Measures how long this page took to load, and what started the clock.
+// Returns null when there is nothing to measure, as after a reconnect.
 function pageLoadSample() {
   const now = performance.now()
   const pendingEvent = storage.take()
@@ -160,8 +161,8 @@ function pageLoadSample() {
 }
 
 // Mount this on an element in the app layout, so it mounts once per page. It
-// sends the page load at once, and queued event samples every few seconds, to
-// the LiveView, whose on_mount hook records them.
+// sends the page load at once. It sends queued event samples every few
+// seconds. The LiveView's on_mount hook records them.
 export const BrowserMetrics = {
   mounted() {
     activeHook = this

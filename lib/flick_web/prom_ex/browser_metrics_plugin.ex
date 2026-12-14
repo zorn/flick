@@ -9,8 +9,8 @@ defmodule FlickWeb.PromEx.BrowserMetricsPlugin do
   @impl PromEx.Plugin
   def event_metrics(_opts) do
     Event.build(:flick_browser_event_metrics, [
-      # From the user's action to the painted page. 200 and 500 match the
-      # thresholds Google uses for "good" and "poor" interaction latency (INP).
+      # 200 and 500 match the thresholds Google uses for "good" and "poor"
+      # interaction latency (INP).
       # The browser records an event that never finishes as 10 s.
       distribution(
         [:flick, :browser, :event, :duration, :milliseconds],
@@ -22,8 +22,7 @@ defmodule FlickWeb.PromEx.BrowserMetricsPlugin do
           buckets: [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 2000, 5000, 10_000]
         ]
       ),
-      # From the start of a page load to the new LiveView's first painted
-      # render. The trigger says what started the clock.
+      # The trigger says what started the clock.
       distribution(
         [:flick, :browser, :page, :duration, :milliseconds],
         event_name: [:flick, :browser, :page],

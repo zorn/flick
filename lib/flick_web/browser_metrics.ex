@@ -2,7 +2,8 @@ defmodule FlickWeb.BrowserMetrics do
   @moduledoc """
   Records what the browser measured: the viewport once per page load, how long
   each LiveView event took from the user's action to the painted page, and how
-  long each page took to load. `assets/js/browser_metrics.js` sends all three.
+  long each page took to load. `assets/js/hooks/browser_metrics.js` sends all
+  three.
   Each becomes a telemetry event, which
   `FlickWeb.PromEx.BrowserMetricsPlugin` turns into Prometheus metrics.
 
@@ -21,9 +22,9 @@ defmodule FlickWeb.BrowserMetrics do
   @densities ~w(1x 2x 3x)
 
   @doc """
-  The LiveView client features `assets/js/browser_metrics.js` relies on that
-  LiveView's guides don't document: the `phx:push` DOM event and the
-  `loadingComplete` promise in its detail. A test checks that LiveView's
+  Lists the undocumented LiveView client features that
+  `assets/js/hooks/browser_metrics.js` relies on: the `phx:push` DOM event and
+  the `loadingComplete` promise in its detail. A test checks that LiveView's
   bundled client still contains each one, so an upgrade that drops them fails
   CI instead of silently stopping the timings.
   """
@@ -34,7 +35,7 @@ defmodule FlickWeb.BrowserMetrics do
   Creates every breakpoint and density series at 0. Call it once at boot,
   after PromEx starts.
 
-  Prometheus computes `increase/2` from the change between samples. A series
+  PromQL's `increase()` works from the change between samples. A series
   that first appears at 1 shows no change, so without this, the first page
   load of each kind after a deploy would go uncounted.
   """
@@ -59,7 +60,7 @@ defmodule FlickWeb.BrowserMetrics do
 
       socket =
         socket
-        |> put_private(:browser_metrics_seen, MapSet.new())
+        |> put_private(:browser_metrics_handled_events, MapSet.new())
         |> attach_hook(:browser_metrics, :handle_event, &handle_event/3)
 
       {:cont, socket}
@@ -72,13 +73,19 @@ defmodule FlickWeb.BrowserMetrics do
   # navigation. `_mounts` is 0 only on the first, so each page load counts once.
   defp record_viewport(%{
          "_mounts" => 0,
-         "viewport" => %{"width" => width, "height" => height, "dpr" => dpr, "breakpoint" => bp}
+         "viewport" => %{
+           "width" => width,
+           "height" => height,
+           "dpr" => dpr,
+           "breakpoint" => breakpoint
+         }
        })
-       when is_number(width) and is_number(height) and is_number(dpr) and bp in @breakpoints do
+       when is_number(width) and is_number(height) and is_number(dpr) and
+              breakpoint in @breakpoints do
     :telemetry.execute(
       [:flick, :browser, :viewport],
       %{width: width, height: height, count: 1},
-      %{breakpoint: bp, density: density(dpr)}
+      %{breakpoint: breakpoint, density: density(dpr)}
     )
   end
 
@@ -99,18 +106,19 @@ defmodule FlickWeb.BrowserMetrics do
   defp handle_event(@report_event, _params, socket), do: {:halt, socket}
 
   defp handle_event(event, _params, socket) do
-    seen = MapSet.put(socket.private.browser_metrics_seen, event)
-    {:cont, put_private(socket, :browser_metrics_seen, seen)}
+    handled = MapSet.put(socket.private.browser_metrics_handled_events, event)
+    {:cont, put_private(socket, :browser_metrics_handled_events, handled)}
   end
 
-  # Keep an event sample only if this LiveView process really handled that
-  # event. A client can't invent event labels this way, and a sample queued
-  # before a live navigation is dropped rather than credited to the new view.
   # A value above its cap counts at the cap rather than being dropped, so the
   # slowest waits still show in the charts.
+
+  # Keep an event sample only if this LiveView process handled that event. A
+  # client can't invent event labels this way, and a sample queued before a
+  # live navigation is dropped rather than credited to the new view.
   defp record_sample(%{"event" => event, "ms" => ms}, socket)
        when is_binary(event) and is_number(ms) and ms >= 0 do
-    if MapSet.member?(socket.private.browser_metrics_seen, event) do
+    if MapSet.member?(socket.private.browser_metrics_handled_events, event) do
       :telemetry.execute([:flick, :browser, :event], %{duration: min(ms, @max_event_ms)}, %{
         view: inspect(socket.view),
         event: event

@@ -59,7 +59,9 @@ defmodule FlickWeb do
   def live_view do
     quote do
       use Phoenix.LiveView
+
       on_mount FlickWeb.BrowserMetrics
+
       import FlickWeb.LiveViewPipes
 
       unquote(html_helpers())

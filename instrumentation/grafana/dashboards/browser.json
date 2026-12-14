@@ -369,7 +369,7 @@
       "id": 4,
       "type": "bargauge",
       "title": "Viewport heights",
-      "description": "Page loads by viewport height in CSS pixels. Content below the height is below the fold.",
+      "description": "Page loads by viewport height in CSS pixels. Content past this height starts below the fold.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -614,7 +614,7 @@
       "id": 6,
       "type": "table",
       "title": "Events",
-      "description": "From a LiveView event in the browser to the painted page, beside the server's own handle_event time. The gap is the network and the browser. Server p50 and p95 aren't shown because PromEx's buckets start at 10 ms.",
+      "description": "From a LiveView event in the browser to the painted page, beside the server's own handle_event time. The gap between the two is network and browser time. Server p50 and p95 aren't shown because PromEx's buckets start at 10 ms.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

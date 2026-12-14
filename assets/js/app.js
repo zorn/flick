@@ -24,7 +24,7 @@ import { LiveSocket } from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/flick"
 import topbar from "../vendor/topbar"
 import SortableInputsFor from "./hooks/sortable_inputs_for"
-import { BrowserMetrics, viewport } from "./browser_metrics"
+import { BrowserMetrics, viewport } from "./hooks/browser_metrics"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone
