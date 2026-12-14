@@ -145,15 +145,17 @@ groups:
               # the reports are broken, so both counts cover a day.
               # A deploy resets every counter, and a quiet series can come
               # back at the value it had, which increase() reads as no change.
-              # So each count also adds every time a series appears after a
-              # gap, new series included. The counts only need to tell zero
+              # A series appears only after its first event, so when Flick
+              # started within the day, each count also adds the series that
+              # exist now. Two deploys in one day can still hide a series that
+              # existed only between them. The counts only need to tell zero
               # from more than zero.
               # Only Flick's own views mount the browser metrics hook, so
               # LiveDashboard and Storybook events are left out. So are the
               # hook's reports, which are the script's own traffic.
               expr: >-
                 (sum(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"}[24h])) or vector(0))
-                + (sum(count_over_time((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"} unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"} offset 1m)[24h:1m])) or vector(0))
+                + (count(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count{job="flick"} < 86400000)) or vector(0))
               instant: true
           - refId: timings
             datasourceUid: prometheus
@@ -162,11 +164,10 @@ groups:
               to: 0
             model:
               refId: timings
-              # Event and page timings together. The two histograms have
-              # different labels, so unless can't match one against the other.
+              # Event and page timings together.
               expr: >-
                 (sum(increase({__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"}[24h])) or vector(0))
-                + (sum(count_over_time(({__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} unless {__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} offset 1m)[24h:1m])) or vector(0))
+                + (count({__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count{job="flick"} < 86400000)) or vector(0))
               instant: true
           - refId: stopped
             datasourceUid: __expr__
