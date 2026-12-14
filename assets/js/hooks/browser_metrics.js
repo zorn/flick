@@ -6,8 +6,9 @@
 // The hook pushes samples under this event name. The phx:push listener skips
 // it, so a report never times itself.
 const REPORT_EVENT = "browser-metrics:report"
-// An event that never finishes, such as one whose LiveView crashed, counts as
-// a wait this long, so the slowest waits still show in the charts.
+// An event whose reply doesn't come in time counts as a wait this long, so the
+// slowest waits still show in the charts. If its LiveView goes away first, as
+// after a crash or a live navigation, the sample is dropped.
 const MAX_EVENT_MS = 10_000
 const FLUSH_EVERY_MS = 5_000
 // If no hook flushes, as on a page without the app layout, stop queueing.
@@ -20,8 +21,14 @@ const PENDING_KEY = "browser-metrics:pending-event"
 // the user's font size, so ask the browser which one applies.
 const BREAKPOINTS = [["2xl", 96], ["xl", 80], ["lg", 64], ["md", 48], ["sm", 40]]
 
-// Sent once per LiveView join through the socket's connect params.
-export function viewport() {
+let viewportSent = false
+
+// Sent through the socket's connect params on the document's first LiveView
+// join only, so a live navigation doesn't count the same page load again.
+export function firstViewport() {
+  if (viewportSent) return null
+  viewportSent = true
+
   const match = BREAKPOINTS.find(([, rem]) =>
     window.matchMedia(`(min-width: ${rem}rem)`).matches,
   )
@@ -35,7 +42,7 @@ export function viewport() {
 }
 
 const queue = []
-// Events waiting for their patch: ref => { event, start }.
+// Events waiting for their patch: ref => { event, start, hook }.
 const inFlight = new Map()
 // The hook in the current page, which sends samples to its LiveView.
 let activeHook = null
@@ -44,6 +51,9 @@ let leaving = false
 // Set by a live navigation: when its clock started, and what started it.
 let navigation = null
 let pageLoaded = false
+// When the page was last hidden. A clock that ran while the page was hidden
+// measures the user's absence, so its page sample is dropped.
+let hiddenAt = document.visibilityState === "hidden" ? 0 : -Infinity
 
 const enqueue = (sample) => {
   if (queue.length < MAX_QUEUE) queue.push(sample)
@@ -64,14 +74,18 @@ const giveUp = () =>
 
 // sessionStorage can throw, for example when storage is blocked.
 const storage = {
-  set(value) {
-    try { sessionStorage.setItem(PENDING_KEY, String(value)) } catch {}
+  set(ref, at) {
+    try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ref, at })) } catch {}
   },
-  take() {
+  // Returns the saved start and clears it. Given a ref, it does so only if that
+  // event saved it, so a finished event can't erase a later event's start.
+  take(ref) {
     try {
-      const value = sessionStorage.getItem(PENDING_KEY)
+      const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY))
+      if (typeof pending?.at !== "number") return null
+      if (ref !== undefined && pending.ref !== ref) return null
       sessionStorage.removeItem(PENDING_KEY)
-      return value === null ? null : Number(value)
+      return pending.at
     } catch {
       return null
     }
@@ -87,22 +101,27 @@ window.addEventListener("phx:push", (e) => {
   // time each ref once.
   if (inFlight.has(ref) || document.visibilityState !== "visible") return
 
-  // A click or submit may leave the page. Send what's queued first, while
-  // this page's LiveView can still take it.
-  if (eventType === "click" || eventType === "submit") flush()
+  // A click or submit may leave the page, so send what's queued now. Wait for
+  // the click's own push first: a push made inside this listener goes out
+  // ahead of it, and its reply would unlock the clicked button early.
+  if (eventType === "click" || eventType === "submit") setTimeout(flush, 0)
 
   const start = performance.now()
-  inFlight.set(ref, { event, start })
+  inFlight.set(ref, { event, start, hook: activeHook })
   // If this event loads a whole new page, that page's clock starts here.
-  storage.set(performance.timeOrigin + start)
+  storage.set(ref, performance.timeOrigin + start)
 
   Promise.race([loadingComplete.then(afterPaint), giveUp()]).then((result) => {
+    const waiting = inFlight.get(ref)
     // Already recorded when the tab was hidden.
-    if (!inFlight.delete(ref)) return
+    if (!waiting) return
+    inFlight.delete(ref)
     // The event moved the user to another page, so the next page's load time
     // covers it.
     if (leaving || navigation?.ref === ref) return
-    storage.take()
+    storage.take(ref)
+    // Its LiveView is gone, so no process can credit the sample to it.
+    if (waiting.hook !== activeHook) return
     const ms = result === "timeout" ? MAX_EVENT_MS : Math.round(performance.now() - start)
     enqueue({ event, ms })
   })
@@ -114,9 +133,11 @@ window.addEventListener("phx:push", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "hidden") return
   const now = performance.now()
+  hiddenAt = now
   for (const [ref, waiting] of inFlight) {
     if (navigation?.ref === ref) continue
     inFlight.delete(ref)
+    if (waiting.hook !== activeHook) continue
     enqueue({ event: waiting.event, ms: Math.round(now - waiting.start) })
   }
   flush()
@@ -124,11 +145,11 @@ document.addEventListener("visibilitychange", () => {
 
 // A live navigation swaps the LiveView without loading a new document.
 // LiveView starts a live navigation while it handles the reply to the event
-// that caused it, so an event still in flight is that cause.
+// that caused it, so the newest event still in flight is that cause.
 window.addEventListener("phx:page-loading-start", (e) => {
   if (e.detail?.kind !== "redirect") return
   flush()
-  const [cause] = inFlight
+  const cause = [...inFlight].at(-1)
   navigation = cause
     ? { start: cause[1].start, trigger: "event", ref: cause[0] }
     : { start: performance.now(), trigger: "navigate" }
@@ -157,6 +178,7 @@ function pageLoadSample() {
 
   pageLoaded = true
   navigation = null
+  if (hiddenAt >= start) return null
   return { page: trigger, ms: Math.round(now - start) }
 }
 
@@ -170,7 +192,7 @@ export const BrowserMetrics = {
 
     afterPaint().then(() => {
       const sample = pageLoadSample()
-      if (sample && document.visibilityState === "visible") enqueue(sample)
+      if (sample) enqueue(sample)
       flush()
     })
 

@@ -69,8 +69,8 @@ defmodule FlickWeb.BrowserMetrics do
     end
   end
 
-  # LiveView sends connect params on every join, including reconnects and live
-  # navigation. `_mounts` is 0 only on the first, so each page load counts once.
+  # The client sends the viewport only on its document's first join. `_mounts`
+  # is 0 only on a view's first join, so a reconnect can't count it again.
   defp record_viewport(%{
          "_mounts" => 0,
          "viewport" => %{
