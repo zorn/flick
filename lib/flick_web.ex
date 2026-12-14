@@ -20,7 +20,7 @@ defmodule FlickWeb do
 
   use Boundary,
     deps: [Flick.RankedVoting, Flick.Health, Flick.Markdown, Flick.DateTimeFormatter],
-    exports: [Endpoint, PromEx, Telemetry]
+    exports: [BrowserMetrics, Endpoint, PromEx, Telemetry]
 
   @spec static_paths() :: [String.t()]
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
@@ -59,6 +59,8 @@ defmodule FlickWeb do
   def live_view do
     quote do
       use Phoenix.LiveView
+
+      on_mount FlickWeb.BrowserMetrics
 
       import FlickWeb.LiveViewPipes
 

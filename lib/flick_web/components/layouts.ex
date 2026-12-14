@@ -80,6 +80,7 @@ defmodule FlickWeb.Layouts do
         </div>
       </FlickWeb.UI.page_column>
     </section>
+    <div id="browser-metrics" phx-hook="BrowserMetrics" hidden></div>
     """
   end
 end
