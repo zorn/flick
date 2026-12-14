@@ -128,3 +128,69 @@ groups:
         execErrState: OK
         annotations:
           summary: At the last six hours' rate, Tempo's trace data passes 800 MB of its 1 GB disk within three days.
+      # Browser timings reach Flick only through the hook's reports, so a
+      # script error, a hook that never mounts, or a rejected report stops them
+      # while Flick keeps working. Losing phx:push stops only the event
+      # timings. Page timings keep this rule quiet then, and the canary test in
+      # browser_metrics_live_view_js_test.exs covers it instead.
+      # Flick is quiet, so one visit can be a whole hour's sample, and a visit
+      # can record no timings, as when its tab closes before a report goes out.
+      # A day of events with no timings at all means the reports are broken.
+      # Each count adds the series that first appeared in the day, because
+      # increase() reads a new series' first value as its starting point. One
+      # visit after a deploy would otherwise count as no timings.
+      - uid: browser-timings-stopped
+        title: Browser timings stopped
+        condition: stopped
+        data:
+          - refId: events
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            model:
+              refId: events
+              # The browser's own reports are LiveView events too. Leave them
+              # out, or they would keep the count up.
+              expr: >-
+                (sum(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"}[24h])) or vector(0))
+                + (count(
+                    flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"}
+                    unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"} offset 24h
+                  ) or vector(0))
+              instant: true
+          - refId: timings
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 86400
+              to: 0
+            model:
+              refId: timings
+              expr: >-
+                (sum(increase(flick_browser_event_duration_milliseconds_count{job="flick"}[24h])) or vector(0))
+                + (sum(increase(flick_browser_page_duration_milliseconds_count{job="flick"}[24h])) or vector(0))
+                + (count(
+                    flick_browser_event_duration_milliseconds_count{job="flick"}
+                    unless flick_browser_event_duration_milliseconds_count{job="flick"} offset 24h
+                  ) or vector(0))
+                + (count(
+                    flick_browser_page_duration_milliseconds_count{job="flick"}
+                    unless flick_browser_page_duration_milliseconds_count{job="flick"} offset 24h
+                  ) or vector(0))
+              instant: true
+          - refId: stopped
+            datasourceUid: __expr__
+            model:
+              refId: stopped
+              type: math
+              expression: $events > 0 && $timings == 0
+        # Both counts cover a day, so the condition changes slowly. The wait
+        # rides out a scrape that lands mid-deploy.
+        for: 10m
+        # Each count falls back to 0, so no series means no use, which is
+        # quiet. A failed query means Grafana can't reach Prometheus. "Flick
+        # not scraped" covers that.
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: Flick handled LiveView events in the last day but recorded no browser timings. The browser metrics script may be failing, or its reports may not reach Flick.
