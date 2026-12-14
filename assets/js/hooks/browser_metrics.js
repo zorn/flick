@@ -21,13 +21,13 @@ const PENDING_KEY = "browser-metrics:pending-event"
 // the user's font size, so ask the browser which one applies.
 const BREAKPOINTS = [["2xl", 96], ["xl", 80], ["lg", 64], ["md", 48], ["sm", 40]]
 
+// Set once a LiveView has joined, so a failed first join can retry with it.
 let viewportSent = false
 
-// Sent through the socket's connect params on the document's first LiveView
-// join only, so a live navigation doesn't count the same page load again.
+// Sent through the socket's connect params until the document's first LiveView
+// join succeeds, so a live navigation doesn't count the same page load again.
 export function firstViewport() {
   if (viewportSent) return null
-  viewportSent = true
 
   const match = BREAKPOINTS.find(([, rem]) =>
     window.matchMedia(`(min-width: ${rem}rem)`).matches,
@@ -95,16 +95,11 @@ const storage = {
 // LiveView dispatches phx:push on each element that sends an event. The event
 // is undocumented, so a missing field skips the sample instead of throwing.
 window.addEventListener("phx:push", (e) => {
-  const { event, eventType, ref, loadingComplete } = e.detail ?? {}
+  const { event, ref, loadingComplete } = e.detail ?? {}
   if (!event || event === REPORT_EVENT || !loadingComplete) return
   // A change event fires on the input and on its form with the same ref, so
   // time each ref once.
   if (inFlight.has(ref) || document.visibilityState !== "visible") return
-
-  // A click or submit may leave the page, so send what's queued now. Wait for
-  // the click's own push first: a push made inside this listener goes out
-  // ahead of it, and its reply would unlock the clicked button early.
-  if (eventType === "click" || eventType === "submit") setTimeout(flush, 0)
 
   const start = performance.now()
   inFlight.set(ref, { event, start, hook: activeHook })
@@ -126,6 +121,12 @@ window.addEventListener("phx:push", (e) => {
     enqueue({ event, ms })
   })
 })
+
+// A click or submit may leave the page, so send what's queued first. LiveView
+// listens in the bubble phase, so this capture listener runs before LiveView
+// pushes the click. The report then takes the lower ref, and its reply can't
+// unlock the clicked button early.
+for (const type of ["click", "submit"]) document.addEventListener(type, flush, true)
 
 // When the user switches away or closes the tab, send what's queued while the
 // socket is still open. Record each event still waiting at the time waited so
@@ -189,6 +190,7 @@ export const BrowserMetrics = {
   mounted() {
     activeHook = this
     leaving = false
+    viewportSent = true
 
     afterPaint().then(() => {
       const sample = pageLoadSample()
