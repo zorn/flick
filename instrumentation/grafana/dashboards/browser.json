@@ -33,7 +33,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"base\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"base\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"base\"} - flick_browser_viewport_count{breakpoint=\"base\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"base\"} < flick_browser_viewport_count{breakpoint=\"base\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"base\"} unless flick_browser_viewport_count{breakpoint=\"base\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -45,7 +45,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"sm\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"sm\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"sm\"} - flick_browser_viewport_count{breakpoint=\"sm\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"sm\"} < flick_browser_viewport_count{breakpoint=\"sm\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"sm\"} unless flick_browser_viewport_count{breakpoint=\"sm\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -57,7 +57,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"md\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"md\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"md\"} - flick_browser_viewport_count{breakpoint=\"md\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"md\"} < flick_browser_viewport_count{breakpoint=\"md\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"md\"} unless flick_browser_viewport_count{breakpoint=\"md\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -69,7 +69,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"lg\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"lg\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"lg\"} - flick_browser_viewport_count{breakpoint=\"lg\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"lg\"} < flick_browser_viewport_count{breakpoint=\"lg\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"lg\"} unless flick_browser_viewport_count{breakpoint=\"lg\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -81,7 +81,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"xl\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"xl\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"xl\"} - flick_browser_viewport_count{breakpoint=\"xl\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"xl\"} < flick_browser_viewport_count{breakpoint=\"xl\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"xl\"} unless flick_browser_viewport_count{breakpoint=\"xl\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -93,7 +93,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"2xl\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{breakpoint=\"2xl\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{breakpoint=\"2xl\"} - flick_browser_viewport_count{breakpoint=\"2xl\"} offset 15s) >= 0) or (flick_browser_viewport_count{breakpoint=\"2xl\"} < flick_browser_viewport_count{breakpoint=\"2xl\"} offset 15s) or ((flick_browser_viewport_count{breakpoint=\"2xl\"} unless flick_browser_viewport_count{breakpoint=\"2xl\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -151,7 +151,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{density=\"1x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{density=\"1x\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{density=\"1x\"} - flick_browser_viewport_count{density=\"1x\"} offset 15s) >= 0) or (flick_browser_viewport_count{density=\"1x\"} < flick_browser_viewport_count{density=\"1x\"} offset 15s) or ((flick_browser_viewport_count{density=\"1x\"} unless flick_browser_viewport_count{density=\"1x\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -163,7 +163,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{density=\"2x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{density=\"2x\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{density=\"2x\"} - flick_browser_viewport_count{density=\"2x\"} offset 15s) >= 0) or (flick_browser_viewport_count{density=\"2x\"} < flick_browser_viewport_count{density=\"2x\"} offset 15s) or ((flick_browser_viewport_count{density=\"2x\"} unless flick_browser_viewport_count{density=\"2x\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -175,7 +175,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(flick_browser_viewport_count{density=\"3x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "expr": "sum(sum_over_time((((flick_browser_viewport_count{density=\"3x\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count{density=\"3x\"} - flick_browser_viewport_count{density=\"3x\"} offset 15s) >= 0) or (flick_browser_viewport_count{density=\"3x\"} < flick_browser_viewport_count{density=\"3x\"} offset 15s) or ((flick_browser_viewport_count{density=\"3x\"} unless flick_browser_viewport_count{density=\"3x\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum(sum_over_time((((flick_browser_viewport_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_count - flick_browser_viewport_count offset 15s) >= 0) or (flick_browser_viewport_count < flick_browser_viewport_count offset 15s) or ((flick_browser_viewport_count unless flick_browser_viewport_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -233,7 +233,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (le) (increase(flick_browser_viewport_width_pixels_bucket[$__range]))",
+          "expr": "sum by (le) (sum_over_time((((flick_browser_viewport_width_pixels_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_width_pixels_bucket - flick_browser_viewport_width_pixels_bucket offset 15s) >= 0) or (flick_browser_viewport_width_pixels_bucket < flick_browser_viewport_width_pixels_bucket offset 15s) or ((flick_browser_viewport_width_pixels_bucket unless flick_browser_viewport_width_pixels_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "heatmap",
@@ -387,7 +387,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (le) (increase(flick_browser_viewport_height_pixels_bucket[$__range]))",
+          "expr": "sum by (le) (sum_over_time((((flick_browser_viewport_height_pixels_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_viewport_height_pixels_bucket - flick_browser_viewport_height_pixels_bucket offset 15s) >= 0) or (flick_browser_viewport_height_pixels_bucket < flick_browser_viewport_height_pixels_bucket offset 15s) or ((flick_browser_viewport_height_pixels_bucket unless flick_browser_viewport_height_pixels_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "heatmap",
@@ -529,7 +529,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le, view, trigger) (increase(flick_browser_page_duration_milliseconds_bucket[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (le, view, trigger) (sum_over_time((((flick_browser_page_duration_milliseconds_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_page_duration_milliseconds_bucket - flick_browser_page_duration_milliseconds_bucket offset 15s) >= 0) or (flick_browser_page_duration_milliseconds_bucket < flick_browser_page_duration_milliseconds_bucket offset 15s) or ((flick_browser_page_duration_milliseconds_bucket unless flick_browser_page_duration_milliseconds_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -540,7 +540,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, view, trigger) (increase(flick_browser_page_duration_milliseconds_bucket[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le, view, trigger) (sum_over_time((((flick_browser_page_duration_milliseconds_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_page_duration_milliseconds_bucket - flick_browser_page_duration_milliseconds_bucket offset 15s) >= 0) or (flick_browser_page_duration_milliseconds_bucket < flick_browser_page_duration_milliseconds_bucket offset 15s) or ((flick_browser_page_duration_milliseconds_bucket unless flick_browser_page_duration_milliseconds_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -551,7 +551,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (view, trigger) (increase(flick_browser_page_duration_milliseconds_count[$__range]))",
+          "expr": "sum by (view, trigger) (sum_over_time((((flick_browser_page_duration_milliseconds_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_page_duration_milliseconds_count - flick_browser_page_duration_milliseconds_count offset 15s) >= 0) or (flick_browser_page_duration_milliseconds_count < flick_browser_page_duration_milliseconds_count offset 15s) or ((flick_browser_page_duration_milliseconds_count unless flick_browser_page_duration_milliseconds_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -632,7 +632,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le, view, event) (increase(flick_browser_event_duration_milliseconds_bucket[$__range])))",
+          "expr": "histogram_quantile(0.5, sum by (le, view, event) (sum_over_time((((flick_browser_event_duration_milliseconds_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_event_duration_milliseconds_bucket - flick_browser_event_duration_milliseconds_bucket offset 15s) >= 0) or (flick_browser_event_duration_milliseconds_bucket < flick_browser_event_duration_milliseconds_bucket offset 15s) or ((flick_browser_event_duration_milliseconds_bucket unless flick_browser_event_duration_milliseconds_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -643,7 +643,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, view, event) (increase(flick_browser_event_duration_milliseconds_bucket[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le, view, event) (sum_over_time((((flick_browser_event_duration_milliseconds_bucket and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_event_duration_milliseconds_bucket - flick_browser_event_duration_milliseconds_bucket offset 15s) >= 0) or (flick_browser_event_duration_milliseconds_bucket < flick_browser_event_duration_milliseconds_bucket offset 15s) or ((flick_browser_event_duration_milliseconds_bucket unless flick_browser_event_duration_milliseconds_bucket offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -654,7 +654,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (view, event) (increase(flick_browser_event_duration_milliseconds_sum[$__range])) / sum by (view, event) (increase(flick_browser_event_duration_milliseconds_count[$__range]))",
+          "expr": "sum by (view, event) (sum_over_time((((flick_browser_event_duration_milliseconds_sum and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_event_duration_milliseconds_sum - flick_browser_event_duration_milliseconds_sum offset 15s) >= 0) or (flick_browser_event_duration_milliseconds_sum < flick_browser_event_duration_milliseconds_sum offset 15s) or ((flick_browser_event_duration_milliseconds_sum unless flick_browser_event_duration_milliseconds_sum offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s])) / sum by (view, event) (sum_over_time((((flick_browser_event_duration_milliseconds_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_event_duration_milliseconds_count - flick_browser_event_duration_milliseconds_count offset 15s) >= 0) or (flick_browser_event_duration_milliseconds_count < flick_browser_event_duration_milliseconds_count offset 15s) or ((flick_browser_event_duration_milliseconds_count unless flick_browser_event_duration_milliseconds_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -665,7 +665,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (view, event) (label_replace(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"}[$__range]), \"view\", \"$1\", \"module\", \"(.*)\")) / sum by (view, event) (label_replace(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"}[$__range]), \"view\", \"$1\", \"module\", \"(.*)\"))",
+          "expr": "sum by (view, event) (label_replace(sum_over_time((((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} - flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} offset 15s) >= 0) or (flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} < flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} offset 15s) or ((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]), \"view\", \"$1\", \"module\", \"(.*)\")) / sum by (view, event) (label_replace(sum_over_time((((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} - flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} offset 15s) >= 0) or (flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} < flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} offset 15s) or ((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"} offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]), \"view\", \"$1\", \"module\", \"(.*)\"))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -676,7 +676,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (view, event) (increase(flick_browser_event_duration_milliseconds_count[$__range]))",
+          "expr": "sum by (view, event) (sum_over_time((((flick_browser_event_duration_milliseconds_count and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count < flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s)) or ((flick_browser_event_duration_milliseconds_count - flick_browser_event_duration_milliseconds_count offset 15s) >= 0) or (flick_browser_event_duration_milliseconds_count < flick_browser_event_duration_milliseconds_count offset 15s) or ((flick_browser_event_duration_milliseconds_count unless flick_browser_event_duration_milliseconds_count offset 15s) and on() (flick_prom_ex_beam_stats_uptime_milliseconds_count offset 15s or flick_prom_ex_beam_stats_uptime_milliseconds_count < 300000))) + 0)[$__range:15s]))",
           "instant": true,
           "range": false,
           "format": "table"
