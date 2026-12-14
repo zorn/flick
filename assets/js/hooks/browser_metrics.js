@@ -13,6 +13,8 @@ const MAX_EVENT_MS = 10_000
 const FLUSH_EVERY_MS = 5_000
 // If no hook flushes, as on a page without the app layout, stop queueing.
 const MAX_QUEUE = 100
+// FlickWeb.BrowserMetrics records at most this many samples from one report.
+const MAX_SAMPLES = 50
 // The sessionStorage key that holds an event's start time, in case the event
 // loads a new page.
 const PENDING_KEY = "browser-metrics:pending-event"
@@ -42,10 +44,14 @@ export function firstViewport() {
 }
 
 const queue = []
-// Events waiting for their patch: ref => { event, start, hook }.
+// Events waiting for their patch: key => { event, start, hook, recorded }.
+// LiveView numbers refs per view, so the key adds the hook's mount generation.
 const inFlight = new Map()
 // The hook in the current page, which sends samples to its LiveView.
 let activeHook = null
+let generation = 0
+// Set when a flush waited for in-flight events, so it runs once they settle.
+let flushWanted = false
 // Set while the current page is going away.
 let leaving = false
 // Set by a live navigation: when its clock started, and what started it.
@@ -59,10 +65,24 @@ const enqueue = (sample) => {
   if (queue.length < MAX_QUEUE) queue.push(sample)
 }
 
-function flush() {
-  if (activeHook && queue.length > 0) {
-    activeHook.pushEvent(REPORT_EVENT, { samples: queue.splice(0) })
+// A report's reply carries no diff, so LiveView releases every lock up to the
+// report's ref at once. An earlier event whose diff waits behind a transition
+// would be unlocked before its update applies, so a report waits until no
+// event is in flight. Only a view that is about to be replaced skips the wait.
+function flush({ force = false } = {}) {
+  if (!force && inFlight.size > 0) {
+    flushWanted = true
+    return
   }
+  flushWanted = false
+  while (activeHook && queue.length > 0) {
+    activeHook.pushEvent(REPORT_EVENT, { samples: queue.splice(0, MAX_SAMPLES) })
+  }
+}
+
+function settle(key) {
+  inFlight.delete(key)
+  if (flushWanted && inFlight.size === 0) flush()
 }
 
 // The first moment after the browser has painted the patched page.
@@ -99,22 +119,24 @@ window.addEventListener("phx:push", (e) => {
   if (!event || event === REPORT_EVENT || !loadingComplete) return
   // A change event fires on the input and on its form with the same ref, so
   // time each ref once.
-  if (inFlight.has(ref) || document.visibilityState !== "visible") return
+  const key = `${generation}:${ref}`
+  if (inFlight.has(key) || document.visibilityState !== "visible") return
 
   const start = performance.now()
-  inFlight.set(ref, { event, start, hook: activeHook })
+  inFlight.set(key, { event, start, hook: activeHook, recorded: false })
   // If this event loads a whole new page, that page's clock starts here.
-  storage.set(ref, performance.timeOrigin + start)
+  storage.set(key, performance.timeOrigin + start)
 
   Promise.race([loadingComplete.then(afterPaint), giveUp()]).then((result) => {
-    const waiting = inFlight.get(ref)
-    // Already recorded when the tab was hidden.
+    const waiting = inFlight.get(key)
     if (!waiting) return
-    inFlight.delete(ref)
+    settle(key)
+    // Already recorded when the tab was hidden.
+    if (waiting.recorded) return
     // The event moved the user to another page, so the next page's load time
     // covers it.
-    if (leaving || navigation?.ref === ref) return
-    storage.take(ref)
+    if (leaving || navigation?.key === key) return
+    storage.take(key)
     // Its LiveView is gone, so no process can credit the sample to it.
     if (waiting.hook !== activeHook) return
     const ms = result === "timeout" ? MAX_EVENT_MS : Math.round(performance.now() - start)
@@ -126,7 +148,8 @@ window.addEventListener("phx:push", (e) => {
 // listens in the bubble phase, so this capture listener runs before LiveView
 // pushes the click. The report then takes the lower ref, and its reply can't
 // unlock the clicked button early.
-for (const type of ["click", "submit"]) document.addEventListener(type, flush, true)
+// If an event is still in flight, the report waits for it to settle instead.
+for (const type of ["click", "submit"]) document.addEventListener(type, () => flush(), true)
 
 // When the user switches away or closes the tab, send what's queued while the
 // socket is still open. Record each event still waiting at the time waited so
@@ -135,9 +158,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "hidden") return
   const now = performance.now()
   hiddenAt = now
-  for (const [ref, waiting] of inFlight) {
-    if (navigation?.ref === ref) continue
-    inFlight.delete(ref)
+  for (const [key, waiting] of inFlight) {
+    if (navigation?.key === key || waiting.recorded) continue
+    // It stays in flight, so a report still waits for its reply.
+    waiting.recorded = true
     if (waiting.hook !== activeHook) continue
     enqueue({ event: waiting.event, ms: Math.round(now - waiting.start) })
   }
@@ -149,10 +173,10 @@ document.addEventListener("visibilitychange", () => {
 // that caused it, so the newest event still in flight is that cause.
 window.addEventListener("phx:page-loading-start", (e) => {
   if (e.detail?.kind !== "redirect") return
-  flush()
+  flush({ force: true })
   const cause = [...inFlight].at(-1)
   navigation = cause
-    ? { start: cause[1].start, trigger: "event", ref: cause[0] }
+    ? { start: cause[1].start, trigger: "event", key: cause[0] }
     : { start: performance.now(), trigger: "navigate" }
 })
 
@@ -189,6 +213,7 @@ function pageLoadSample() {
 export const BrowserMetrics = {
   mounted() {
     activeHook = this
+    generation += 1
     leaving = false
     viewportSent = true
 
@@ -198,7 +223,7 @@ export const BrowserMetrics = {
       flush()
     })
 
-    this.timer = setInterval(flush, FLUSH_EVERY_MS)
+    this.timer = setInterval(() => flush(), FLUSH_EVERY_MS)
   },
 
   destroyed() {

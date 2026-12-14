@@ -30,7 +30,7 @@ defmodule FlickWeb.PromEx.BrowserMetricsPlugin do
         measurement: :duration,
         tags: [:view, :trigger],
         reporter_options: [
-          buckets: [100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000, 10_000, 20_000]
+          buckets: [100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000, 10_000, 20_000, 30_000]
         ]
       ),
       # Tailwind's breakpoints start at 640, 768, 1024, 1280, and 1536 px, and
