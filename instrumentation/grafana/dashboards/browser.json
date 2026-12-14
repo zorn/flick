@@ -1,0 +1,743 @@
+{
+  "title": "Flick browser",
+  "uid": "flick-browser",
+  "description": "What Flick's users see: their viewports, and how long they wait for pages and events, measured in the browser.",
+  "schemaVersion": 42,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "",
+  "tags": [],
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Viewports by breakpoint",
+      "description": "Share of page loads by the Tailwind breakpoint the browser matched, over the time range. Design for these, not for your own monitor.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"base\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "base, under 640 px"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"sm\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "sm, 640 px"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"md\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "md, 768 px"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"lg\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "lg, 1024 px"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"xl\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "xl, 1280 px"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{breakpoint=\"2xl\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "2xl, 1536 px"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Pixel density",
+      "description": "Share of page loads by devicePixelRatio. 2x and up are high-density screens such as phones and Retina laptops.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{density=\"1x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "1x"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{density=\"2x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "2x"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(flick_browser_viewport_count{density=\"3x\"}[$__range])) / sum(increase(flick_browser_viewport_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": "3x and up"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "bargauge",
+      "title": "Viewport widths",
+      "description": "Page loads by viewport width in CSS pixels, over the time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (le) (increase(flick_browser_viewport_width_pixels_bucket[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "heatmap",
+          "legendFormat": "{{le}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "639.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "under 640"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "767.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "640–767"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1023.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "768–1023"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1279.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1024–1279"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1535.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1280–1535"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1919.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1536–1919"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2559.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1920–2559"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "+Inf"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "2560 and up"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "bargauge",
+      "title": "Viewport heights",
+      "description": "Page loads by viewport height in CSS pixels. Content below the height is below the fold.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (le) (increase(flick_browser_viewport_height_pixels_bucket[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "heatmap",
+          "legendFormat": "{{le}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "599.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "under 600"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "699.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "600–699"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "799.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "700–799"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "899.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "800–899"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1079.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "900–1079"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1439.5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1080–1439"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "+Inf"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1440 and up"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Page loads",
+      "description": "From the start of a page load to the new LiveView's first painted render. load: a full page load. navigate: a live navigation. event: an event, such as a vote, that moved the user to this page; its clock starts at the click.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, view, trigger) (increase(flick_browser_page_duration_milliseconds_bucket[$__range])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, view, trigger) (increase(flick_browser_page_duration_milliseconds_bucket[$__range])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (view, trigger) (increase(flick_browser_page_duration_milliseconds_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Samples"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "view": "View",
+              "trigger": "Trigger",
+              "Value #A": "p50",
+              "Value #B": "p95",
+              "Value #C": "Samples"
+            },
+            "indexByName": {
+              "view": 0,
+              "trigger": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Events",
+      "description": "From a LiveView event in the browser to the painted page, beside the server's own handle_event time. The gap is the network and the browser. Server p50 and p95 aren't shown because PromEx's buckets start at 10 ms.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, view, event) (increase(flick_browser_event_duration_milliseconds_bucket[$__range])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, view, event) (increase(flick_browser_event_duration_milliseconds_bucket[$__range])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (view, event) (increase(flick_browser_event_duration_milliseconds_sum[$__range])) / sum by (view, event) (increase(flick_browser_event_duration_milliseconds_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (view, event) (label_replace(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_sum{event!=\"browser-metrics:report\"}[$__range]), \"view\", \"$1\", \"module\", \"(.*)\")) / sum by (view, event) (label_replace(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{event!=\"browser-metrics:report\"}[$__range]), \"view\", \"$1\", \"module\", \"(.*)\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (view, event) (increase(flick_browser_event_duration_milliseconds_count[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Samples"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "view": "View",
+              "event": "Event",
+              "Value #A": "Browser p50",
+              "Value #B": "Browser p95",
+              "Value #C": "Browser mean",
+              "Value #D": "Server mean",
+              "Value #E": "Samples"
+            },
+            "indexByName": {
+              "view": 0,
+              "event": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

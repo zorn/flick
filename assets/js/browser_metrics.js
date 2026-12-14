@@ -1,0 +1,186 @@
+// Measures what the server can't see: how big the user's viewport is, how long
+// each LiveView event takes from the user's action until the updated page is
+// painted, and how long each page takes to load. The server turns these into
+// Prometheus histograms.
+
+// The hook pushes samples under this event name. It must not time itself.
+const REPORT_EVENT = "browser-metrics:report"
+// An event that never finishes, such as one whose LiveView crashed, counts as
+// a wait this long, so the slowest waits still show in the charts.
+const MAX_EVENT_MS = 10_000
+const FLUSH_EVERY_MS = 5_000
+// If no hook flushes, as on a page without the app layout, stop queueing.
+const MAX_QUEUE = 100
+// Where an event's start time waits in case the event loads a new page.
+const PENDING_KEY = "browser-metrics:pending-event"
+
+// Tailwind's default breakpoints, widest first. They are in rem, and follow
+// the user's font size, so ask the browser which one applies.
+const BREAKPOINTS = [["2xl", 96], ["xl", 80], ["lg", 64], ["md", 48], ["sm", 40]]
+
+// Sent once per LiveView join through the socket's connect params.
+export function viewport() {
+  const match = BREAKPOINTS.find(([, rem]) =>
+    window.matchMedia(`(min-width: ${rem}rem)`).matches,
+  )
+
+  return {
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: window.devicePixelRatio,
+    breakpoint: match ? match[0] : "base",
+  }
+}
+
+const queue = []
+// Events waiting for their patch: ref => { event, start }.
+const inFlight = new Map()
+// The hook in the current page, which sends samples to its LiveView.
+let activeHook = null
+// Set while the current page is going away.
+let leaving = false
+// Set by a live navigation: when its clock started, and what started it.
+let navigation = null
+let pageLoaded = false
+
+const enqueue = (sample) => {
+  if (queue.length < MAX_QUEUE) queue.push(sample)
+}
+
+function flush() {
+  if (activeHook && queue.length > 0) {
+    activeHook.pushEvent(REPORT_EVENT, { samples: queue.splice(0) })
+  }
+}
+
+// The first moment after the browser has painted the patched page.
+const afterPaint = () =>
+  new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+
+const giveUp = () =>
+  new Promise((resolve) => setTimeout(() => resolve("timeout"), MAX_EVENT_MS))
+
+// sessionStorage can throw, for example when storage is blocked.
+const storage = {
+  set(value) {
+    try { sessionStorage.setItem(PENDING_KEY, String(value)) } catch {}
+  },
+  take() {
+    try {
+      const value = sessionStorage.getItem(PENDING_KEY)
+      sessionStorage.removeItem(PENDING_KEY)
+      return value === null ? null : Number(value)
+    } catch {
+      return null
+    }
+  },
+}
+
+// LiveView dispatches phx:push for each element of an event it sends. The
+// event is undocumented, so a missing field skips the sample instead of
+// throwing. A change event fires once for the input and once for its form,
+// with the same ref, so time each ref once.
+window.addEventListener("phx:push", (e) => {
+  const { event, eventType, ref, loadingComplete } = e.detail ?? {}
+  if (!event || event === REPORT_EVENT || !loadingComplete) return
+  if (inFlight.has(ref) || document.visibilityState !== "visible") return
+
+  // A click or submit may leave the page. Send what's queued first, while
+  // this page's LiveView can still take it.
+  if (eventType === "click" || eventType === "submit") flush()
+
+  const start = performance.now()
+  inFlight.set(ref, { event, start })
+  // If this event loads a whole new page, that page's clock starts here.
+  storage.set(performance.timeOrigin + start)
+
+  Promise.race([loadingComplete.then(afterPaint), giveUp()]).then((result) => {
+    // Already recorded when the tab was hidden.
+    if (!inFlight.delete(ref)) return
+    // The event moved the user to another page, so the next page's load time
+    // covers it.
+    if (leaving || navigation?.ref === ref) return
+    storage.take()
+    const ms = result === "timeout" ? MAX_EVENT_MS : Math.round(performance.now() - start)
+    enqueue({ event, ms })
+  })
+})
+
+// When the user switches away or closes the tab, send what's queued while the
+// socket is still open. An event still waiting is recorded with how long the
+// user had waited so far, so a user who gave up still counts.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return
+  const now = performance.now()
+  for (const [ref, waiting] of inFlight) {
+    if (navigation?.ref === ref) continue
+    inFlight.delete(ref)
+    enqueue({ event: waiting.event, ms: Math.round(now - waiting.start) })
+  }
+  flush()
+})
+
+// A live navigation swaps the LiveView without loading a new document.
+// LiveView starts one while it handles the reply of the event that caused it,
+// so an event still in flight is that cause.
+window.addEventListener("phx:page-loading-start", (e) => {
+  if (e.detail?.kind !== "redirect") return
+  flush()
+  const [cause] = inFlight
+  navigation = cause
+    ? { start: cause[1].start, trigger: "event", ref: cause[0] }
+    : { start: performance.now(), trigger: "navigate" }
+})
+
+// How long the page the hook just mounted on took to load, and what started
+// the clock. Returns null when there is nothing to measure, as after a
+// reconnect.
+function pageLoadSample() {
+  const now = performance.now()
+  const pendingEvent = storage.take()
+  let start, trigger
+
+  if (navigation) {
+    ({ start, trigger } = navigation)
+  } else if (pageLoaded) {
+    return null
+  } else if (pendingEvent !== null && performance.timeOrigin + now - pendingEvent < MAX_EVENT_MS) {
+    // An event, such as a save that redirects, loaded this document.
+    start = pendingEvent - performance.timeOrigin
+    trigger = "event"
+  } else {
+    // performance.now() counts from the start of this document's navigation.
+    start = 0
+    trigger = "load"
+  }
+
+  pageLoaded = true
+  navigation = null
+  return { page: trigger, ms: Math.round(now - start) }
+}
+
+// Mount this on an element in the app layout, so it mounts once per page. It
+// sends the page load at once, and queued event samples every few seconds, to
+// the LiveView, whose on_mount hook records them.
+export const BrowserMetrics = {
+  mounted() {
+    activeHook = this
+    leaving = false
+
+    afterPaint().then(() => {
+      const sample = pageLoadSample()
+      if (sample && document.visibilityState === "visible") enqueue(sample)
+      flush()
+    })
+
+    this.timer = setInterval(flush, FLUSH_EVERY_MS)
+  },
+
+  destroyed() {
+    clearInterval(this.timer)
+    if (activeHook === this) activeHook = null
+    // LiveView destroys the page's views before a redirect loads a new page.
+    // An event in flight now caused it, so keep its start for the next page.
+    if (inFlight.size > 0) leaving = true
+  },
+}

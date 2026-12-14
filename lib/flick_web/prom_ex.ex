@@ -17,7 +17,8 @@ defmodule FlickWeb.PromEx do
       {Plugins.Phoenix, router: FlickWeb.Router, endpoint: FlickWeb.Endpoint},
       Plugins.Ecto,
       Plugins.PhoenixLiveView,
-      FlickWeb.PromEx.RankedVotingPlugin
+      FlickWeb.PromEx.RankedVotingPlugin,
+      FlickWeb.PromEx.BrowserMetricsPlugin
     ]
   end
 
