@@ -143,18 +143,17 @@ groups:
               # A visit can record no timings, as when its tab closes before a
               # report goes out. A day of events with no timings at all means
               # the reports are broken, so both counts cover a day.
-              # Each count adds the series that first appeared in the day,
-              # because increase() reads a new series' first value as its
-              # starting point. One visit after a deploy would otherwise count
-              # as no timings.
-              # The browser metrics reports are the script's own traffic, not
-              # anyone using Flick, so they are left out.
+              # A deploy resets every counter, and a quiet series can come
+              # back at the value it had, which increase() reads as no change.
+              # So each count also adds every time a series appears after a
+              # gap, new series included. The counts only need to tell zero
+              # from more than zero.
+              # Only Flick's own views mount the browser metrics hook, so
+              # LiveDashboard and Storybook events are left out. So are the
+              # hook's reports, which are the script's own traffic.
               expr: >-
-                (sum(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"}[24h])) or vector(0))
-                + (count(
-                    flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"}
-                    unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",event!="browser-metrics:report"} offset 24h
-                  ) or vector(0))
+                (sum(increase(flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"}[24h])) or vector(0))
+                + (sum(count_over_time((flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"} unless flick_prom_ex_phoenix_live_view_handle_event_duration_milliseconds_count{job="flick",module=~"FlickWeb\\..*",event!="browser-metrics:report"} offset 1m)[24h:1m])) or vector(0))
               instant: true
           - refId: timings
             datasourceUid: prometheus
@@ -167,10 +166,7 @@ groups:
               # different labels, so unless can't match one against the other.
               expr: >-
                 (sum(increase({__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"}[24h])) or vector(0))
-                + (count(
-                    {__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"}
-                    unless {__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} offset 24h
-                  ) or vector(0))
+                + (sum(count_over_time(({__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} unless {__name__=~"flick_browser_(event|page)_duration_milliseconds_count",job="flick"} offset 1m)[24h:1m])) or vector(0))
               instant: true
           - refId: stopped
             datasourceUid: __expr__
