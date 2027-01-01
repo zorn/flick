@@ -1,4 +1,4 @@
-FROM grafana/tempo:3.1.1
+FROM grafana/tempo:3.1.2
 
 COPY tempo.yml /etc/tempo/tempo.yml
 
