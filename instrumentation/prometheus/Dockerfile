@@ -1,4 +1,4 @@
-FROM prom/prometheus:v3.16.0
+FROM prom/prometheus:v3.17.0
 
 # Render's docs don't say who owns a mounted disk, so the entrypoint starts as
 # root to take it over, then runs Prometheus as nobody.
